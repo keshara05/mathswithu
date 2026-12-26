@@ -1,0 +1,18 @@
+{
+  "name": "Maths with U",
+  "short_name": "Maths with U",
+  "description": "Tuition class management, attendance, class fees, and Mobitel/SIM SMS reminders.",
+  "start_url": "/",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#f8fafc",
+  "theme_color": "#4f46e5",
+  "icons": [
+    {
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
