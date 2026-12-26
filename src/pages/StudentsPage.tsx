@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import {
   Edit3,
+  MessageCircle,
   MessageSquare,
   Phone,
   Plus,
@@ -13,7 +14,12 @@ import { useApp } from '../context/AppContext';
 import { Modal } from '../components/Modal';
 import { EmptyState } from '../components/EmptyState';
 import { Student } from '../types';
-import { detectCarrierHint, formatPhoneDisplay, isValidMobile } from '../utils/sms';
+import {
+  buildWhatsAppUrl,
+  detectCarrierHint,
+  formatPhoneDisplay,
+  isValidMobile,
+} from '../utils/sms';
 
 export const StudentsPage: React.FC = () => {
   const {
@@ -96,7 +102,19 @@ export const StudentsPage: React.FC = () => {
     } else {
       addStudent({ classId, name, mobile, parentName, note });
       setSelectedClassId(classId);
-      showToast({ message: `Added ${name.trim()} to class`, tone: 'success' });
+      const targetClass = state.classes.find((c) => c.id === classId);
+      if (targetClass?.whatsappGroupLink) {
+        const waMsg = `Hello ${name.trim()}, welcome to ${targetClass.name}! Join our WhatsApp group here: ${targetClass.whatsappGroupLink} - ${state.profile.appName}`;
+        const waUrl = buildWhatsAppUrl(mobile, waMsg, state.profile.defaultCountryCode);
+        showToast({
+          message: `Added ${name.trim()}! Send WhatsApp group link?`,
+          tone: 'success',
+          actionLabel: 'Send WA Link',
+          onAction: () => window.open(waUrl, '_blank', 'noopener,noreferrer'),
+        });
+      } else {
+        showToast({ message: `Added ${name.trim()} to class`, tone: 'success' });
+      }
     }
     setModalOpen(false);
   };
@@ -229,7 +247,23 @@ export const StudentsPage: React.FC = () => {
                   </div>
                 </div>
 
-                <div className="flex items-center gap-2 sm:shrink-0 pl-13 sm:pl-0">
+                <div className="flex items-center gap-2 sm:shrink-0 pl-13 sm:pl-0 flex-wrap">
+                  {currentClass?.whatsappGroupLink && (
+                    <a
+                      href={buildWhatsAppUrl(
+                        stu.mobile,
+                        `Hello ${stu.name}, welcome to ${currentClass.name}! Join our class WhatsApp group: ${currentClass.whatsappGroupLink} - ${state.profile.appName}`,
+                        state.profile.defaultCountryCode
+                      )}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 text-xs font-semibold transition-colors"
+                      title="Send WhatsApp Group Link"
+                    >
+                      <MessageCircle className="w-3.5 h-3.5" />
+                      WA Link
+                    </a>
+                  )}
                   <button
                     type="button"
                     onClick={() =>

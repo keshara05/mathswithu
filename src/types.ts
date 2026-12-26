@@ -18,6 +18,7 @@ export interface TuitionClass {
   schedule: string;
   monthlyFee: number;
   color: string;
+  whatsappGroupLink?: string;
   createdAt: string;
 }
 

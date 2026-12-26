@@ -3,6 +3,7 @@ import {
   ChevronLeft,
   ChevronRight,
   CreditCard,
+  Download,
   MessageSquare,
   Plus,
 } from 'lucide-react';
@@ -15,6 +16,7 @@ import {
   shiftMonth,
 } from '../utils/date';
 import { formatPhoneDisplay, renderTemplate } from '../utils/sms';
+import { downloadFeesPdf } from '../utils/pdf';
 import { EmptyState } from '../components/EmptyState';
 import { Modal } from '../components/Modal';
 
@@ -189,13 +191,36 @@ export const FeesPage: React.FC = () => {
             Mark monthly payments and instantly send an SMS receipt from your phone.
           </p>
         </div>
-        <button
-          type="button"
-          onClick={() => setActiveTab('reminders')}
-          className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 font-semibold text-xs sm:text-sm cursor-pointer transition-colors shrink-0"
-        >
-          Send Unpaid Reminders
-        </button>
+        <div className="flex flex-wrap gap-2 shrink-0">
+          {students.length > 0 && currentClass && (
+            <button
+              type="button"
+              onClick={() => {
+                downloadFeesPdf({
+                  appName: state.profile.appName,
+                  teacherName: state.profile.teacherName,
+                  currency: state.profile.currency,
+                  tuitionClass: currentClass,
+                  monthISO: month,
+                  students,
+                  fees: state.fees,
+                });
+                showToast({ message: 'Class Fees PDF downloaded!', tone: 'success' });
+              }}
+              className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 font-semibold text-xs sm:text-sm cursor-pointer transition-colors"
+            >
+              <Download className="w-4 h-4" />
+              PDF
+            </button>
+          )}
+          <button
+            type="button"
+            onClick={() => setActiveTab('reminders')}
+            className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 font-semibold text-xs sm:text-sm cursor-pointer transition-colors"
+          >
+            Send Unpaid Reminders
+          </button>
+        </div>
       </div>
 
       {/* Controls */}

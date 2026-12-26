@@ -72,6 +72,7 @@ interface AppContextValue {
 
   // Attendance
   setAttendance: (classId: string, studentId: string, date: string, status: AttendanceStatus) => AttendanceRecord;
+  clearAttendance: (classId: string, studentId: string, date: string) => void;
   markAllPresent: (classId: string, date: string) => void;
   markAttendanceSmsSent: (classId: string, studentId: string, date: string) => void;
 
@@ -534,6 +535,15 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     []
   );
 
+  const clearAttendance = useCallback((classId: string, studentId: string, date: string) => {
+    setState((prev) => ({
+      ...prev,
+      attendance: prev.attendance.filter(
+        (a) => !(a.classId === classId && a.studentId === studentId && a.date === date)
+      ),
+    }));
+  }, []);
+
   const markAllPresent = useCallback((classId: string, date: string) => {
     setState((prev) => {
       const classStudents = prev.students.filter((s) => s.classId === classId);
@@ -722,6 +732,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       updateStudent,
       deleteStudent,
       setAttendance,
+      clearAttendance,
       markAllPresent,
       markAttendanceSmsSent,
       setFeeStatus,
@@ -760,6 +771,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       updateStudent,
       deleteStudent,
       setAttendance,
+      clearAttendance,
       markAllPresent,
       markAttendanceSmsSent,
       setFeeStatus,

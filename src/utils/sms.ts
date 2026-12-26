@@ -86,6 +86,15 @@ export function openNativeSms(phone: string, body: string, defaultCountryCode = 
   document.body.removeChild(anchor);
 }
 
+/**
+ * Build a direct WhatsApp chat URL (wa.me) with pre-filled message.
+ */
+export function buildWhatsAppUrl(phone: string, body: string, defaultCountryCode = '+94'): string {
+  const normalized = normalizePhoneForSms(phone, defaultCountryCode).replace(/\D/g, '');
+  const encodedBody = encodeURIComponent(body);
+  return `https://wa.me/${normalized}?text=${encodedBody}`;
+}
+
 export function renderTemplate(
   template: string,
   variables: Record<string, string | number | undefined>

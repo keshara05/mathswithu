@@ -8,6 +8,7 @@ const tuitionClassSchema = new mongoose.Schema(
     schedule: { type: String, default: '' },
     monthlyFee: { type: Number, default: 0 },
     color: { type: String, default: '#4f46e5' },
+    whatsappGroupLink: { type: String, default: '' },
     createdAt: { type: String, required: true },
   },
   { versionKey: false }
