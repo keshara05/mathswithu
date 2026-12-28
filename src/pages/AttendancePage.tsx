@@ -370,37 +370,76 @@ export const AttendancePage: React.FC = () => {
               <strong className="text-rose-600">A</strong> →{' '}
               <strong className="text-amber-600">L</strong> → Clear
             </span>
-            <span>Click a date header to change the class date.</span>
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={() => {
+                  const [yStr, mStr] = month.split('-');
+                  const last = sessionDates[sessionDates.length - 1];
+                  const daysInMonth = new Date(Number(yStr), Number(mStr), 0).getDate();
+                  let nextDay = last ? Math.min(daysInMonth, Number(last.split('-')[2]) + 1) : 1;
+                  let candidate = `${month}-${String(nextDay).padStart(2, '0')}`;
+                  while (sessionDates.includes(candidate) && nextDay < daysInMonth) {
+                    nextDay += 1;
+                    candidate = `${month}-${String(nextDay).padStart(2, '0')}`;
+                  }
+                  if (sessionDates.includes(candidate)) {
+                    showToast({ message: 'All days in this month are already added.', tone: 'info' });
+                    return;
+                  }
+                  setSessionDates((prev) => [...prev, candidate].sort());
+                }}
+                className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 font-semibold cursor-pointer"
+              >
+                <Plus className="w-3.5 h-3.5" />
+                Add Day
+              </button>
+              {sessionDates.length > 1 && (
+                <button
+                  type="button"
+                  onClick={() => setSessionDates((prev) => prev.slice(0, -1))}
+                  className="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-600 font-semibold cursor-pointer"
+                >
+                  − Remove Last
+                </button>
+              )}
+            </div>
           </div>
 
           <div className="bg-white rounded-2xl border border-slate-200/80 overflow-x-auto">
-            <table className="w-full min-w-[680px] text-sm">
+            <table className="w-full text-sm">
               <thead>
                 <tr className="bg-slate-50 border-b border-slate-200">
-                  <th className="text-left px-4 py-3 font-semibold text-slate-700 sticky left-0 bg-slate-50 z-10 min-w-[180px]">
+                  <th className="text-left px-3 sm:px-4 py-3 font-semibold text-slate-700 sticky left-0 bg-slate-50 z-10 min-w-[130px] sm:min-w-[170px]">
                     Student
                   </th>
                   {sessionDates.map((d, idx) => (
-                    <th key={idx} className="px-2 py-2.5 text-center font-semibold text-slate-700">
-                      <div className="text-[11px] uppercase tracking-wider text-slate-400 mb-1">
-                        Day {idx + 1}
+                    <th key={idx} className="px-1 sm:px-2 py-2.5 text-center font-semibold text-slate-700">
+                      <div className="text-[10px] sm:text-[11px] uppercase tracking-wider text-slate-400 mb-1">
+                        D{idx + 1}
                       </div>
-                      <input
-                        type="date"
-                        value={d}
-                        onChange={(e) => {
-                          const val = e.target.value;
-                          if (!val) return;
-                          setSessionDates((prev) =>
-                            prev.map((item, i) => (i === idx ? val : item))
-                          );
-                        }}
-                        className="w-[108px] text-[11px] font-medium text-slate-700 bg-white border border-slate-200 rounded-lg px-1.5 py-1 focus:outline-none focus:ring-2 focus:ring-indigo-500"
-                      />
+                      <label className="relative inline-flex items-center justify-center cursor-pointer">
+                        <span className="text-[10px] sm:text-[11px] font-semibold text-slate-700 bg-white border border-slate-200 rounded-lg px-1.5 py-1 hover:border-indigo-400 whitespace-nowrap">
+                          {d.slice(5).replace('-', '/')}
+                        </span>
+                        <input
+                          type="date"
+                          value={d}
+                          onChange={(e) => {
+                            const val = e.target.value;
+                            if (!val) return;
+                            setSessionDates((prev) =>
+                              prev.map((item, i) => (i === idx ? val : item))
+                            );
+                          }}
+                          className="absolute inset-0 opacity-0 cursor-pointer w-full h-full"
+                          aria-label={`Change Day ${idx + 1} date`}
+                        />
+                      </label>
                     </th>
                   ))}
-                  <th className="px-3 py-3 text-center font-semibold text-slate-700 whitespace-nowrap">
-                    P / A / L
+                  <th className="px-2 sm:px-3 py-3 text-center font-semibold text-slate-700 whitespace-nowrap text-xs">
+                    P/A/L
                   </th>
                 </tr>
               </thead>
@@ -411,11 +450,11 @@ export const AttendancePage: React.FC = () => {
                   let l = 0;
                   return (
                     <tr key={stu.id} className="hover:bg-slate-50/70 transition-colors">
-                      <td className="px-4 py-3 sticky left-0 bg-white z-10">
-                        <p className="font-semibold text-slate-900 truncate max-w-[180px]">
+                      <td className="px-3 sm:px-4 py-2.5 sticky left-0 bg-white z-10">
+                        <p className="font-semibold text-slate-900 text-xs sm:text-sm truncate max-w-[125px] sm:max-w-[180px]">
                           {stu.name}
                         </p>
-                        <p className="text-[11px] text-slate-500">{formatPhoneDisplay(stu.mobile)}</p>
+                        <p className="text-[10px] sm:text-[11px] text-slate-500">{formatPhoneDisplay(stu.mobile)}</p>
                       </td>
                       {sessionDates.map((d, idx) => {
                         const rec = getRecord(stu.id, d);
@@ -440,11 +479,11 @@ export const AttendancePage: React.FC = () => {
                               : 'L';
 
                         return (
-                          <td key={`${stu.id}_${idx}`} className="px-2 py-2.5 text-center">
+                          <td key={`${stu.id}_${idx}`} className="px-1 sm:px-2 py-2 text-center">
                             <button
                               type="button"
                               onClick={() => handleCycleCell(stu, d)}
-                              className={`w-10 h-10 rounded-xl border font-bold text-xs transition-all cursor-pointer ${cellStyle}`}
+                              className={`w-9 h-9 sm:w-10 sm:h-10 rounded-xl border font-bold text-xs transition-all cursor-pointer ${cellStyle}`}
                               title={`${stu.name} on ${formatDateLabel(d)}`}
                             >
                               {label}
@@ -452,11 +491,11 @@ export const AttendancePage: React.FC = () => {
                           </td>
                         );
                       })}
-                      <td className="px-3 py-3 text-center whitespace-nowrap text-xs font-bold">
+                      <td className="px-2 sm:px-3 py-2.5 text-center whitespace-nowrap text-xs font-bold">
                         <span className="text-emerald-600">{p}</span>
-                        <span className="text-slate-300 mx-1">/</span>
+                        <span className="text-slate-300 mx-0.5">/</span>
                         <span className="text-rose-600">{a}</span>
-                        <span className="text-slate-300 mx-1">/</span>
+                        <span className="text-slate-300 mx-0.5">/</span>
                         <span className="text-amber-600">{l}</span>
                       </td>
                     </tr>
@@ -532,20 +571,22 @@ export const AttendancePage: React.FC = () => {
               return (
                 <div
                   key={stu.id}
-                  className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-4 hover:bg-slate-50/60 transition-colors"
+                  className="flex flex-wrap items-center gap-3 p-3.5 sm:px-4 hover:bg-slate-50/60 transition-colors"
                 >
-                  <div className="min-w-0">
+                  {/* Student Name & Number */}
+                  <div className="min-w-[150px] sm:w-[210px] shrink-0">
                     <div className="flex items-center gap-2">
                       <h3 className="font-semibold text-slate-900 text-sm truncate">{stu.name}</h3>
                       {rec?.smsSentAt && (
                         <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-700 shrink-0">
-                          SMS opened
+                          SMS sent
                         </span>
                       )}
                     </div>
                     <p className="text-xs text-slate-500 mt-0.5">{formatPhoneDisplay(stu.mobile)}</p>
                   </div>
 
+                  {/* Quick Attendance Buttons RIGHT NEXT TO student name */}
                   <div className="flex items-center gap-2 flex-wrap">
                     <div className="inline-flex rounded-xl bg-slate-100 p-1 gap-1">
                       {(['present', 'absent', 'late'] as AttendanceStatus[]).map((opt) => {
@@ -561,7 +602,7 @@ export const AttendancePage: React.FC = () => {
                             key={opt}
                             type="button"
                             onClick={() => handleMark(stu, opt, date)}
-                            className={`px-3 py-1.5 rounded-lg text-xs font-semibold capitalize transition-all cursor-pointer ${
+                            className={`px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-semibold capitalize transition-all cursor-pointer ${
                               active ? activeClass : 'text-slate-600 hover:bg-white/70'
                             }`}
                           >
@@ -574,7 +615,7 @@ export const AttendancePage: React.FC = () => {
                     <button
                       type="button"
                       onClick={() => handleQuickSms(stu, status || 'present', date)}
-                      className={`inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold transition-colors cursor-pointer ${
+                      className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold transition-colors cursor-pointer ${
                         status === 'absent'
                           ? 'bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200'
                           : 'bg-indigo-50 hover:bg-indigo-100 text-indigo-700'

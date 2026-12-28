@@ -10,6 +10,7 @@ import {
 } from 'lucide-react';
 import { useApp } from '../context/AppContext';
 import { exportStateAsJson } from '../utils/storage';
+import { DEFAULT_TEMPLATES, SINGLISH_TEMPLATES, SINHALA_TEMPLATES } from '../data/seed';
 import { AppState, SmsTemplates } from '../types';
 
 const TEMPLATE_FIELDS: Array<{ key: keyof SmsTemplates; label: string; hint: string }> = [
@@ -181,19 +182,50 @@ export const SettingsPage: React.FC = () => {
 
       {/* SMS Templates */}
       <section className="bg-white rounded-2xl border border-slate-200/80 p-5 space-y-4">
-        <div className="flex items-center justify-between gap-2">
+        <div className="flex flex-wrap items-center justify-between gap-2">
           <h2 className="font-display font-bold text-slate-900 text-base">SMS Templates</h2>
-          <button
-            type="button"
-            onClick={() => {
-              resetTemplates();
-              showToast({ message: 'Reset SMS templates to default', tone: 'info' });
-            }}
-            className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-600 hover:text-indigo-700 cursor-pointer"
-          >
-            <RotateCcw className="w-3.5 h-3.5" />
-            Reset defaults
-          </button>
+          <div className="flex flex-wrap items-center gap-1.5">
+            <button
+              type="button"
+              onClick={() => {
+                updateTemplates(DEFAULT_TEMPLATES);
+                showToast({ message: 'Switched to English SMS templates', tone: 'success' });
+              }}
+              className="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-indigo-50 text-slate-700 hover:text-indigo-700 text-xs font-semibold cursor-pointer"
+            >
+              English
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                updateTemplates(SINGLISH_TEMPLATES);
+                showToast({ message: 'Switched to Singlish SMS templates', tone: 'success' });
+              }}
+              className="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-indigo-50 text-slate-700 hover:text-indigo-700 text-xs font-semibold cursor-pointer"
+            >
+              Singlish
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                updateTemplates(SINHALA_TEMPLATES);
+                showToast({ message: 'Switched to සිංහල SMS templates', tone: 'success' });
+              }}
+              className="px-2.5 py-1 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-semibold cursor-pointer"
+            >
+              සිංහල
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                resetTemplates();
+                showToast({ message: 'Reset SMS templates to default', tone: 'info' });
+              }}
+              className="inline-flex items-center gap-1 text-xs font-semibold text-slate-500 hover:text-indigo-700 px-2 py-1 cursor-pointer"
+            >
+              <RotateCcw className="w-3.5 h-3.5" />
+            </button>
+          </div>
         </div>
 
         <div className="space-y-4">

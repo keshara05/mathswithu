@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useMemo, useState } from 'react';
 import {
   ArrowRight,
   BellRing,
@@ -6,6 +6,7 @@ import {
   CalendarCheck2,
   CreditCard,
   Plus,
+  Search,
   Users,
 } from 'lucide-react';
 import { useApp } from '../context/AppContext';
@@ -14,8 +15,21 @@ import { EmptyState } from '../components/EmptyState';
 
 export const DashboardPage: React.FC = () => {
   const { state, setActiveTab, setSelectedClassId } = useApp();
+  const [globalQuery, setGlobalQuery] = useState('');
   const today = getTodayISO();
   const currentMonth = getCurrentMonthISO();
+
+  const searchResults = useMemo(() => {
+    const q = globalQuery.trim().toLowerCase();
+    if (!q) return null;
+    const classes = state.classes.filter(
+      (c) => c.name.toLowerCase().includes(q) || c.grade.toLowerCase().includes(q)
+    );
+    const students = state.students.filter(
+      (s) => s.name.toLowerCase().includes(q) || s.mobile.toLowerCase().includes(q)
+    );
+    return { classes, students };
+  }, [globalQuery, state.classes, state.students]);
 
   const totalClasses = state.classes.length;
   const totalStudents = state.students.length;
@@ -91,6 +105,62 @@ export const DashboardPage: React.FC = () => {
           </div>
         </div>
       </div>
+
+      {/* Global Search */}
+      {(state.classes.length > 0 || state.students.length > 0) && (
+        <div className="relative">
+          <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
+          <input
+            type="text"
+            value={globalQuery}
+            onChange={(e) => setGlobalQuery(e.target.value)}
+            placeholder="Search any student, mobile number, or class..."
+            className="w-full pl-10 pr-4 py-3 rounded-2xl bg-white border border-slate-200/90 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 shadow-xs"
+          />
+          {searchResults && (
+            <div className="mt-2 rounded-2xl bg-white border border-slate-200 shadow-lg p-3 space-y-2">
+              {searchResults.classes.length === 0 && searchResults.students.length === 0 ? (
+                <p className="text-xs text-slate-500 px-2 py-1">No matching classes or students.</p>
+              ) : (
+                <>
+                  {searchResults.classes.slice(0, 4).map((cls) => (
+                    <button
+                      key={cls.id}
+                      type="button"
+                      onClick={() => openClassSection(cls.id, 'attendance')}
+                      className="w-full flex items-center justify-between px-3 py-2 rounded-xl hover:bg-slate-50 text-left cursor-pointer"
+                    >
+                      <span className="text-sm font-semibold text-slate-900">{cls.name}</span>
+                      <span className="text-[11px] font-semibold text-indigo-600">Class →</span>
+                    </button>
+                  ))}
+                  {searchResults.students.slice(0, 6).map((stu) => {
+                    const cls = state.classes.find((c) => c.id === stu.classId);
+                    return (
+                      <button
+                        key={stu.id}
+                        type="button"
+                        onClick={() => openClassSection(stu.classId, 'students')}
+                        className="w-full flex items-center justify-between px-3 py-2 rounded-xl hover:bg-slate-50 text-left cursor-pointer"
+                      >
+                        <div className="min-w-0">
+                          <p className="text-sm font-semibold text-slate-900 truncate">{stu.name}</p>
+                          <p className="text-[11px] text-slate-500 truncate">
+                            {cls?.name || 'Class'} · {stu.mobile}
+                          </p>
+                        </div>
+                        <span className="text-[11px] font-semibold text-emerald-600 shrink-0 ml-2">
+                          Student →
+                        </span>
+                      </button>
+                    );
+                  })}
+                </>
+              )}
+            </div>
+          )}
+        </div>
+      )}
 
       {/* Stat Cards */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3.5 sm:gap-4">

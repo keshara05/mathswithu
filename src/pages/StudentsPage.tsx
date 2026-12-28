@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import {
   Edit3,
+  History,
   MessageCircle,
   MessageSquare,
   Phone,
@@ -14,6 +15,7 @@ import { useApp } from '../context/AppContext';
 import { Modal } from '../components/Modal';
 import { EmptyState } from '../components/EmptyState';
 import { Student } from '../types';
+import { formatCurrency, formatDateLabel, formatMonthLabel } from '../utils/date';
 import {
   buildWhatsAppUrl,
   detectCarrierHint,
@@ -37,6 +39,7 @@ export const StudentsPage: React.FC = () => {
   const [query, setQuery] = useState('');
   const [modalOpen, setModalOpen] = useState(false);
   const [editing, setEditing] = useState<Student | null>(null);
+  const [historyStudent, setHistoryStudent] = useState<Student | null>(null);
   const [classId, setClassId] = useState(selectedClassId);
   const [name, setName] = useState('');
   const [mobile, setMobile] = useState('');
@@ -229,7 +232,14 @@ export const StudentsPage: React.FC = () => {
                       .toUpperCase()}
                   </div>
                   <div className="min-w-0">
-                    <h3 className="font-semibold text-slate-900 text-sm truncate">{stu.name}</h3>
+                    <button
+                      type="button"
+                      onClick={() => setHistoryStudent(stu)}
+                      className="font-semibold text-slate-900 hover:text-indigo-600 text-sm truncate text-left cursor-pointer"
+                      title="View attendance & fee history"
+                    >
+                      {stu.name}
+                    </button>
                     <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-slate-500 mt-0.5">
                       <span className="font-medium text-slate-700">
                         {formatPhoneDisplay(stu.mobile)}
@@ -288,6 +298,15 @@ export const StudentsPage: React.FC = () => {
                   </a>
                   <button
                     type="button"
+                    onClick={() => setHistoryStudent(stu)}
+                    className="p-2 rounded-xl text-slate-400 hover:text-indigo-600 hover:bg-indigo-50 cursor-pointer"
+                    aria-label={`History for ${stu.name}`}
+                    title="View history"
+                  >
+                    <History className="w-4 h-4" />
+                  </button>
+                  <button
+                    type="button"
                     onClick={() => openEdit(stu)}
                     className="p-2 rounded-xl text-slate-400 hover:text-indigo-600 hover:bg-indigo-50 cursor-pointer"
                     aria-label={`Edit ${stu.name}`}
@@ -308,6 +327,116 @@ export const StudentsPage: React.FC = () => {
           })}
         </div>
       )}
+
+      {/* Student Attendance & Fee History Modal */}
+      <Modal
+        open={Boolean(historyStudent)}
+        onClose={() => setHistoryStudent(null)}
+        title={historyStudent ? historyStudent.name : 'Student History'}
+        subtitle={
+          historyStudent
+            ? `${currentClass?.name || ''} · ${formatPhoneDisplay(historyStudent.mobile)}`
+            : undefined
+        }
+      >
+        {historyStudent && (() => {
+          const attHistory = state.attendance
+            .filter((a) => a.studentId === historyStudent.id)
+            .sort((a, b) => b.date.localeCompare(a.date));
+          const pCount = attHistory.filter((a) => a.status === 'present').length;
+          const aCount = attHistory.filter((a) => a.status === 'absent').length;
+          const lCount = attHistory.filter((a) => a.status === 'late').length;
+          const rate = attHistory.length > 0 ? Math.round(((pCount + lCount) / attHistory.length) * 100) : 0;
+
+          const feeHistory = state.fees
+            .filter((f) => f.studentId === historyStudent.id)
+            .sort((a, b) => b.month.localeCompare(a.month));
+
+          return (
+            <div className="space-y-5">
+              <div className="grid grid-cols-4 gap-2 text-center">
+                <div className="rounded-xl bg-indigo-50 p-2.5">
+                  <p className="font-display font-extrabold text-lg text-indigo-700">{rate}%</p>
+                  <p className="text-[11px] text-slate-500">Rate</p>
+                </div>
+                <div className="rounded-xl bg-emerald-50 p-2.5">
+                  <p className="font-display font-extrabold text-lg text-emerald-700">{pCount}</p>
+                  <p className="text-[11px] text-slate-500">Present</p>
+                </div>
+                <div className="rounded-xl bg-rose-50 p-2.5">
+                  <p className="font-display font-extrabold text-lg text-rose-700">{aCount}</p>
+                  <p className="text-[11px] text-slate-500">Absent</p>
+                </div>
+                <div className="rounded-xl bg-amber-50 p-2.5">
+                  <p className="font-display font-extrabold text-lg text-amber-700">{lCount}</p>
+                  <p className="text-[11px] text-slate-500">Late</p>
+                </div>
+              </div>
+
+              <div>
+                <h4 className="font-display font-bold text-xs uppercase tracking-wider text-slate-500 mb-2">
+                  Recent Attendance
+                </h4>
+                {attHistory.length === 0 ? (
+                  <p className="text-xs text-slate-500">No attendance recorded yet.</p>
+                ) : (
+                  <div className="divide-y divide-slate-100 rounded-xl border border-slate-200 max-h-44 overflow-y-auto">
+                    {attHistory.slice(0, 12).map((rec) => (
+                      <div key={rec.id} className="flex items-center justify-between px-3 py-2 text-xs">
+                        <span className="text-slate-700 font-medium">{formatDateLabel(rec.date)}</span>
+                        <span
+                          className={`font-bold uppercase px-2 py-0.5 rounded-full text-[10px] ${
+                            rec.status === 'present'
+                              ? 'bg-emerald-100 text-emerald-700'
+                              : rec.status === 'absent'
+                                ? 'bg-rose-100 text-rose-700'
+                                : 'bg-amber-100 text-amber-800'
+                          }`}
+                        >
+                          {rec.status}
+                        </span>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+
+              <div>
+                <h4 className="font-display font-bold text-xs uppercase tracking-wider text-slate-500 mb-2">
+                  Fee History
+                </h4>
+                {feeHistory.length === 0 ? (
+                  <p className="text-xs text-slate-500">No fee records yet.</p>
+                ) : (
+                  <div className="divide-y divide-slate-100 rounded-xl border border-slate-200 max-h-44 overflow-y-auto">
+                    {feeHistory.map((rec) => (
+                      <div key={rec.id} className="flex items-center justify-between px-3 py-2 text-xs">
+                        <div>
+                          <span className="font-semibold text-slate-800">{formatMonthLabel(rec.month)}</span>
+                          <span className="text-slate-500 ml-2">
+                            {formatCurrency(rec.amountPaid, state.profile.currency)}
+                          </span>
+                        </div>
+                        <span
+                          className={`font-bold uppercase px-2 py-0.5 rounded-full text-[10px] ${
+                            rec.status === 'paid'
+                              ? 'bg-emerald-100 text-emerald-700'
+                              : rec.status === 'partial'
+                                ? 'bg-amber-100 text-amber-800'
+                                : 'bg-rose-100 text-rose-700'
+                          }`}
+                        >
+                          {rec.status}
+                        </span>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+            </div>
+          );
+        })()}
+      </Modal>
 
       <Modal
         open={modalOpen}

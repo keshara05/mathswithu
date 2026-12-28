@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   BellRing,
   BookOpen,
@@ -8,8 +8,10 @@ import {
   CreditCard,
   LayoutDashboard,
   LogOut,
+  Moon,
   RefreshCw,
   Settings,
+  Sun,
   Users,
 } from 'lucide-react';
 import { useApp } from '../context/AppContext';
@@ -37,6 +39,22 @@ const NAV_ITEMS: NavItem[] = [
 export const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const { state, activeTab, setActiveTab, syncStatus, retrySync, logout } = useApp();
   const currentMonth = getCurrentMonthISO();
+  const [darkMode, setDarkMode] = useState<boolean>(() => {
+    try {
+      return localStorage.getItem('maths_with_u_theme') === 'dark';
+    } catch {
+      return false;
+    }
+  });
+
+  useEffect(() => {
+    document.documentElement.classList.toggle('dark', darkMode);
+    try {
+      localStorage.setItem('maths_with_u_theme', darkMode ? 'dark' : 'light');
+    } catch {
+      // Ignore storage failure
+    }
+  }, [darkMode]);
 
   const syncBadge =
     syncStatus === 'synced'
@@ -131,14 +149,25 @@ export const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) =>
             {syncBadge.icon}
             {syncBadge.label}
           </button>
-          <button
-            type="button"
-            onClick={() => void logout()}
-            className="w-full flex items-center justify-center gap-2 px-3 py-2 rounded-xl bg-slate-100 hover:bg-rose-50 text-slate-600 hover:text-rose-700 text-xs font-semibold transition-colors cursor-pointer"
-          >
-            <LogOut className="w-3.5 h-3.5" />
-            Sign Out
-          </button>
+          <div className="grid grid-cols-2 gap-2">
+            <button
+              type="button"
+              onClick={() => setDarkMode((prev) => !prev)}
+              className="flex items-center justify-center gap-1.5 px-2.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 text-xs font-semibold transition-colors cursor-pointer"
+              title="Toggle Dark Mode"
+            >
+              {darkMode ? <Sun className="w-3.5 h-3.5 text-amber-500" /> : <Moon className="w-3.5 h-3.5" />}
+              {darkMode ? 'Light' : 'Dark'}
+            </button>
+            <button
+              type="button"
+              onClick={() => void logout()}
+              className="flex items-center justify-center gap-1.5 px-2.5 py-2 rounded-xl bg-slate-100 hover:bg-rose-50 text-slate-600 hover:text-rose-700 text-xs font-semibold transition-colors cursor-pointer"
+            >
+              <LogOut className="w-3.5 h-3.5" />
+              Sign Out
+            </button>
+          </div>
         </div>
       </aside>
 
@@ -159,7 +188,7 @@ export const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) =>
             </div>
           </button>
 
-          <div className="flex items-center gap-1.5">
+          <div className="flex items-center gap-1">
             <button
               type="button"
               onClick={retrySync}
@@ -167,6 +196,14 @@ export const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) =>
             >
               {syncBadge.icon}
               <span>{syncBadge.short}</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => setDarkMode((prev) => !prev)}
+              aria-label="Toggle dark mode"
+              className="p-2 rounded-xl text-slate-600 hover:bg-slate-100 transition-colors cursor-pointer"
+            >
+              {darkMode ? <Sun className="w-4 h-4 text-amber-500" /> : <Moon className="w-4 h-4" />}
             </button>
             <button
               type="button"

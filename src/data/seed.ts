@@ -23,6 +23,36 @@ export const DEFAULT_TEMPLATES: SmsTemplates = {
     'Friendly reminder: {studentName} class fee ({balance}) for {className} ({month}) is pending. Please settle soon. Thank you! - {appName}',
 };
 
+export const SINGLISH_TEMPLATES: SmsTemplates = {
+  attendancePresent:
+    '{studentName} ada ({date}) {className} panthiyata sahabagi viya. - {appName}',
+  attendanceAbsent:
+    '{studentName} ada ({date}) {className} panthiyata nopamiyeya. Karunakara {teacherName} amathanna. - {appName}',
+  attendanceLate:
+    '{studentName} ada ({date}) {className} panthiyata pramadawa pamiyeya. - {appName}',
+  feePaid:
+    'Sthuthiyi! {studentName} ({className}) {month} masa gasthuwa {amount} labagathimi. - {appName}',
+  feePartial:
+    '{studentName} ({className}) {month} gasthuwen {amount} labagathimi. Ithiri mudala: {balance}. - {appName}',
+  feeReminder:
+    'Sihikandawima: {studentName} ge {className} ({month}) masa gasthuwa {balance} gewimata atha. - {appName}',
+};
+
+export const SINHALA_TEMPLATES: SmsTemplates = {
+  attendancePresent:
+    '{studentName} අද ({date}) {className} පන්තියට සහභාගී විය. - {appName}',
+  attendanceAbsent:
+    '{studentName} අද ({date}) {className} පන්තියට නොපැමිණියේය. කරුණාකර {teacherName} අමතන්න. - {appName}',
+  attendanceLate:
+    '{studentName} අද ({date}) {className} පන්තියට ප්‍රමාද වී පැමිණියේය. - {appName}',
+  feePaid:
+    'ස්තුතියි! {studentName} ({className}) {month} මාසික ගාස්තුව {amount} ලැබුණි. - {appName}',
+  feePartial:
+    '{studentName} ({className}) {month} ගාස්තුවෙන් {amount} ලැබුණි. ඉතිරි මුදල: {balance}. - {appName}',
+  feeReminder:
+    'සිහිකැඳවීම: {studentName} ගේ {className} ({month}) ගාස්තුව {balance} ගෙවීමට ඇත. - {appName}',
+};
+
 export const CLASS_COLORS = [
   '#4f46e5', // indigo
   '#0ea5e9', // sky
